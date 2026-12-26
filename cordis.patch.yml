@@ -1,0 +1,42 @@
+# dsh-bili-live bundle layer.
+# The row id is `bili-live`; users can override any of these config keys in
+# their profile's cordis.patch.yml. Blanks are intentional: secrets (Bilibili
+# cookies, LLM API keys) belong in environment variables, not in this file.
+- insert:
+    - id: bili-live
+      name: dsh-bili-live
+      config:
+        enabled: true
+        watchEnabled: false
+        roomId: ""
+        autoPick: true
+        searchTerms: "虚拟主播,游戏"
+        botName: "直播助手"
+        livePersona: ""
+        personaRoleText: ""
+        frameMode: "定时截图"
+        frameIntervalSec: 120
+        maxFrameWidth: 960
+        sttEnabled: true
+        streamingStt: true
+        sttEngine: "自动"
+        sttModel: "small"
+        sttPython: "python"
+        ffmpegPath: "ffmpeg"
+        replyEnabled: false
+        replyTarget: "B站弹幕"
+        replyIntervalSec: 60
+        maxRepliesPerHour: 10
+        triggerReplyEnabled: true
+        triggerWords: ""
+        replyQuietHours: "1-7"
+        memoryEnabled: true
+        archiveLiveMessages: false
+        autoLikeEnabled: true
+        autoLikeCount: 10
+        scheduleEnabled: false
+        scheduleTimes: ""
+        gameIntegration: false
+        llmBaseUrl: ""
+        llmModel: ""
+        llmVision: false

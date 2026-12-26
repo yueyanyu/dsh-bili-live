@@ -1,0 +1,5 @@
+# Base local transcription worker (faster-whisper).
+faster-whisper>=1.0.0
+huggingface_hub>=0.23
+numpy>=1.24
+soundfile>=0.12

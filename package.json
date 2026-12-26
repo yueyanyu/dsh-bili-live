@@ -1,0 +1,53 @@
+{
+  "name": "dsh-bili-live",
+  "version": "1.0.0",
+  "description": "A DeepSeek Harness plugin that watches a Bilibili live room, transcribes audio locally, captures frames, and exposes live context tools.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "runtime",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "GITHUB_UPLOAD.md",
+    "requirements.txt",
+    "requirements-optional.txt",
+    "scripts",
+    "test"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "bilibili",
+    "live",
+    "whisper"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check runtime/src/config.js && node --check runtime/src/llm.js && node --check runtime/src/store.js && node --check runtime/plugins/bili-live/index.js",
+    "test": "node test/smoke.test.mjs"
+  }
+}

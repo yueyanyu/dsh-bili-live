@@ -1,0 +1,14 @@
+# Optional extras. Install only the ones you need.
+
+# Fallback engine when faster-whisper is unavailable.
+openai-whisper
+
+# Singing/music classifier (YAMNet .tflite assets are separate downloads).
+ai-edge-litert
+
+# CAM++ speaker diarization (the model directory is a separate download).
+funasr
+
+# BGE sentence embeddings for semantic duplicate checks and memory alignment.
+torch
+transformers
