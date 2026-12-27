@@ -142,8 +142,9 @@ https://github.com/<GITHUB_USER>/dsh-bili-live.git
 
 1. 确认 bundle `dsh-bili-live` 已选中/启用。
 2. 确认插件行 `bili-live` 处于启用状态。
-3. 新开一个会话，让 Agent 调用 `bili_live_status`，或直接说「开始看 B 站直播 5440」。
-4. 如果工具列表没有出现，重启 DSH 后重试；同时查看 Plugins 的详情和诊断信息。
+3. 刷新/重开 DSH 窗口后，左侧导航栏应出现 **B站直播**；也可以打开 **Settings → B站直播** 或 **Plugins → dsh-bili-live** 的配置入口。这是本插件提供的可视化调整界面。
+4. 新开一个会话，让 Agent 调用 `bili_live_status`，或直接说「开始看 B 站直播 5440」。
+5. 如果工具列表或侧边栏入口没有出现，重启 DSH 后重试；同时查看 Plugins 的详情和诊断信息。
 
 ### 使用固定提交安装（推荐用于长期使用）
 

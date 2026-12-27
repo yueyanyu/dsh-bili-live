@@ -2598,6 +2598,13 @@ function stopSttWorker() {
 
 let sttModelsCache = { at: 0, list: [] };
 
+/** A normal directory, or a symlink/junction that resolves to one (linked model assets). */
+function isDirectoryEntry(parent, entry) {
+  if (entry.isDirectory()) return true;
+  if (!entry.isSymbolicLink()) return false;
+  try { return fs.statSync(path.join(parent, entry.name)).isDirectory(); } catch { return false; }
+}
+
 /** 扫描 data/bili-live 下已下载的 faster-whisper 模型目录，供设置页下拉选择。 */
 function installedSttModels() {
   if (Date.now() - sttModelsCache.at < 30000 && sttModelsCache.list.length) return sttModelsCache.list;
@@ -2607,7 +2614,7 @@ function installedSttModels() {
   for (const root of roots) {
     try {
       for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-        if (!entry.isDirectory() || seen.has(entry.name)) continue;
+        if (!isDirectoryEntry(root, entry) || seen.has(entry.name)) continue;
         const dir = path.join(root, entry.name);
         const faster = /^faster-whisper-(.+)$/.exec(entry.name);
         const sense = /^sensevoice-(.+)$/i.exec(entry.name);
@@ -2647,7 +2654,7 @@ function installedEmbeddingModels() {
   for (const root of embeddingModelRoots()) {
     try {
       for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-        if (!entry.isDirectory()) continue;
+        if (!isDirectoryEntry(root, entry)) continue;
         if (!/^bge-/i.test(entry.name) || seen.has(entry.name)) continue;
         const dir = path.join(root, entry.name);
         const hasWeights = ['model.safetensors', 'pytorch_model.bin'].some((f) => fs.existsSync(path.join(dir, f)));

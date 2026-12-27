@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Bilibili live watcher",
-    "description": "Watches a Bilibili live room from the DeepSeek Harness host. Reads danmaku, runs local faster-whisper transcription and ffmpeg screenshots, keeps per-room memories, and exposes bili_live_* tools for status, context, room switching, emoticons, and memory consolidation. Optional automatic replies go to Bilibili danmaku through an OpenAI-compatible endpoint. Requires Python, ffmpeg, a local ASR model, and Bilibili cookies for posting; it is not affiliated with Bilibili."
+    "description": "Watches a Bilibili live room from DeepSeek Harness. Installation adds a Bilibili live visual settings page in the sidebar and Settings, with live status, editable capture/transcription/interaction/memory controls, start/stop/room switching and live meters. It also adds bili_live_* context tools, local faster-whisper transcription, ffmpeg screenshots and per-room memories. Danmaku and posting require a Bilibili login; not affiliated with Bilibili."
   }
 }

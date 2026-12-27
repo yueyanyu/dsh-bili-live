@@ -1,0 +1,836 @@
+{
+  "sourceVersion": "1.0.0",
+  "defaults": {
+    "enabled": true,
+    "watchEnabled": false,
+    "roomId": "",
+    "autoPick": true,
+    "searchTerms": "虚拟主播,猫,游戏",
+    "livePersona": "小鲸鱼·直播版",
+    "gameIntegration": false,
+    "audioOnly": true,
+    "audioPreprocessEnabled": false,
+    "audioHighpassHz": 120,
+    "audioLowpassHz": 7000,
+    "vadThreshold": 0.5,
+    "frameMode": "智能判断",
+    "frameIntervalSec": 60,
+    "maxFrameWidth": 960,
+    "audioSegmentSec": 12,
+    "sttPreRollMs": 500,
+    "sttSpeechPadMs": 300,
+    "sttOverlapMs": 250,
+    "sentenceSegment": true,
+    "streamingStt": true,
+    "sttEnabled": true,
+    "sttEngine": "自动",
+    "sttDevice": "自动",
+    "sttModel": "small",
+    "semanticEmbedding": "hash",
+    "sttLanguage": "auto",
+    "sttHotwords": "",
+    "sttBeamSize": 2,
+    "speakerEnabled": true,
+    "speakerThreshold": 0.55,
+    "speakerReset": false,
+    "danmakuWindowSec": 12,
+    "danmakuCandidateMode": "time",
+    "danmakuCandidateCount": 30,
+    "danmakuIgnoreStreamer": true,
+    "silenceRms": 0.01,
+    "sttPython": "python",
+    "cheerOnSinging": true,
+    "singingClassifier": true,
+    "singingThreshold": 0.28,
+    "musicThreshold": 0.6,
+    "singingSpeechMax": 0.4,
+    "lyricSuspectEnabled": true,
+    "vocalAuxEnabled": true,
+    "singingHoldSec": 8,
+    "singingExitGraceSec": 5,
+    "lyricMusicThreshold": 0.45,
+    "lyricDedupEnabled": true,
+    "lyricDedupWindowSec": 300,
+    "emoticonReplyEnabled": true,
+    "emoticonNames": "",
+    "emoticonSemantics": "",
+    "emoticonReplyChance": 20,
+    "emoticonAllowEmoji": true,
+    "emoticonAllowOfficial": true,
+    "emoticonAllowUp": true,
+    "emoticonAllowRoom": true,
+    "emoticonAllowCollection": true,
+    "emoticonSkipRateLimit": false,
+    "emoticonTriggerEnabled": false,
+    "emoticonTriggerPairs": "",
+    "emoticonTriggerOrder": "先表情后文字",
+    "emoticonTriggerGapMs": 400,
+    "cheerText": "【打call】",
+    "cheerSticker": "",
+    "cheerBiliEmoticon": true,
+    "cheerBiliEmoticonName": "打call",
+    "cheerBiliEmoticonMode": "伪随机",
+    "cheerCooldownSec": 30,
+    "ffmpegPath": "ffmpeg",
+    "bilibiliSessdata": "",
+    "bilibiliJct": "",
+    "authCheckIntervalSec": 7200,
+    "autoReconnectMin": 5,
+    "scheduleEnabled": false,
+    "scheduleTimes": "",
+    "autoLikeEnabled": true,
+    "autoLikeCount": 10,
+    "autoLikeDelayMs": 300,
+    "blockUsers": "",
+    "blockPhrases": "",
+    "replyEnabled": false,
+    "replyTarget": "B站弹幕",
+    "qqTarget": "",
+    "replyIntervalSec": 60,
+    "replyCooldownSec": 30,
+    "replyPrefilter": true,
+    "liveReplyDedupeEnabled": true,
+    "liveReplyDedupeWindowSec": 1800,
+    "liveReplySimilarityThreshold": 0.82,
+    "maxRepliesPerHour": 10,
+    "triggerReplyEnabled": true,
+    "atTriggerEnabled": true,
+    "triggerWords": "",
+    "triggerMode": "强制回复",
+    "triggerCooldownSec": 120,
+    "streamerWeight": 80,
+    "danmakuWeight": 20,
+    "maxContext": 30,
+    "contextMaxAgeSec": 240,
+    "contextDecaySec": 45,
+    "replyTopicCooldownSec": 300,
+    "topicDedupThreshold": 0.8,
+    "replyQuietHours": "1-7",
+    "memoryEnabled": true,
+    "archiveLiveMessages": true,
+    "impressionFlexibility": 0.45,
+    "ownerQQ": "",
+    "ownerBiliUid": "",
+    "ownerBiliNames": "",
+    "identityMap": "",
+    "consolidateEnabled": true,
+    "consolidateNow": false,
+    "consolidateAt": 24,
+    "consolidateKeep": 6,
+    "viewerConsolidateAt": 12,
+    "viewerConsolidateKeep": 3
+  },
+  "fields": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用看直播插件",
+      "description": "总开关。关掉后不会连接直播、不会截画面、不会转写、不会发回复。"
+    },
+    "watchEnabled": {
+      "type": "boolean",
+      "label": "开始看直播",
+      "description": "打开后按设置找直播间并开始看；关掉只保留插件但不观看。"
+    },
+    "roomId": {
+      "type": "string",
+      "label": "指定直播间号（可留空）",
+      "description": "填 B站直播间号，例如 5440。留空 = 按关键词自动找。输入框会列出进入过的直播间；换房会自动新建该房间的存档/记忆，并切换该房间专用设置。"
+    },
+    "livePersona": {
+      "type": "string",
+      "label": "直播专用人设名称",
+      "description": "填入自定义人设名称，直播回复和直播人设生长会使用它；QQ 仍使用全局人设。留空或「跟随全局」= 与 QQ 共用。默认：小鲸鱼·直播版。"
+    },
+    "gameIntegration": {
+      "type": "boolean",
+      "label": "接入明日方舟/MAA",
+      "description": "只对当前直播间生效。开启后，这个直播间的 Agent 会知道登录中的方舟账号是她的、账号里有哪些干员/资源，并能通过 MAA 工具操作游戏；其他直播间不受影响，各自的人格生长仍独立。"
+    },
+    "autoPick": {
+      "type": "boolean",
+      "label": "自动找直播间",
+      "description": "开启且房间号留空时，从 B站直播推荐里按关键词筛；没有合适的关键词就随机挑一个正在直播的房间。"
+    },
+    "searchTerms": {
+      "type": "string",
+      "label": "自动找直播间的关键词",
+      "description": "多个用逗号分隔；会匹配直播间标题、主播名、分区。默认「虚拟主播,猫,游戏」。"
+    },
+    "audioOnly": {
+      "type": "boolean",
+      "label": "仅音频流（省流量）",
+      "description": "默认开启：语音识别走 B站 only_audio=1 的纯音频流；需要截屏时再临时取完整视频流。若平台不提供纯音频会回退完整流。"
+    },
+    "frameMode": {
+      "type": "enum",
+      "label": "截图方式",
+      "values": [
+        "智能判断",
+        "定时截图",
+        "关闭"
+      ],
+      "description": "智能判断：不按固定间隔截图，模型根据弹幕/语音内容自行决定是否调用截图工具；定时截图：按下面的间隔截图；关闭：不自动截图。"
+    },
+    "frameIntervalSec": {
+      "type": "number",
+      "label": "定时截图间隔（秒）",
+      "description": "只在「定时截图」模式生效，默认 60。只截一张 JPEG 给模型看，不下载整段视频。"
+    },
+    "maxFrameWidth": {
+      "type": "number",
+      "label": "截图最大宽度（像素）",
+      "description": "默认 960。越大越清楚，也越费 token。"
+    },
+    "audioSegmentSec": {
+      "type": "number",
+      "label": "每次抓多少秒声音",
+      "description": "默认 12。开启下面的「按句子切分」时，实际抓取窗口至少 30 秒，再由 VAD 按停顿切成一句一段。"
+    },
+    "sttPreRollMs": {
+      "type": "number",
+      "label": "语音预滚长度（毫秒）",
+      "description": "默认 500。VAD 判定说话前，先保留最近这么多音频；触发后把它接到句首，避免轻起音、第一个字被截掉。0 = 关闭。",
+      "min": 0,
+      "max": 2000,
+      "step": 50
+    },
+    "sttSpeechPadMs": {
+      "type": "number",
+      "label": "VAD 语音 padding（毫秒）",
+      "description": "默认 300。VAD 检测到语音后向前后扩展的时间，主要补开头和结尾的弱音。",
+      "min": 0,
+      "max": 1000,
+      "step": 50
+    },
+    "sttOverlapMs": {
+      "type": "number",
+      "label": "相邻句子重叠（毫秒）",
+      "description": "默认 250。切句时每一句向前多带一点上一句的尾部，避免断句处吞掉尾音或下一句开头。",
+      "min": 0,
+      "max": 1000,
+      "step": 50
+    },
+    "sentenceSegment": {
+      "type": "boolean",
+      "label": "按句子切分语音",
+      "description": "开启后不再按固定 12 秒硬切；由 VAD 根据停顿切成一句一段再转写。静音、纯音乐、唱歌仍会被跳过，不写入主播记忆。"
+    },
+    "streamingStt": {
+      "type": "boolean",
+      "label": "实时语音流",
+      "description": "开启后持续读取直播音频，检测到 600ms 停顿就立即转写这一句，延迟约 1~2 秒；关闭则回退为每段抓 30 秒再转写。"
+    },
+    "sttEnabled": {
+      "type": "boolean",
+      "label": "声音转文字",
+      "description": "用本机 Whisper 把直播声音转成文字。关掉后只截画面和看弹幕。"
+    },
+    "sttEngine": {
+      "type": "enum",
+      "label": "转写引擎",
+      "values": [
+        "自动",
+        "faster-whisper",
+        "openai-whisper"
+      ],
+      "description": "自动 = 有本地 faster-whisper 模型就用它（faster-whisper + VAD，更快且能跳静音），没有就回退 openai-whisper。"
+    },
+    "sttDevice": {
+      "type": "enum",
+      "label": "计算设备",
+      "values": [
+        "自动",
+        "CPU",
+        "CUDA"
+      ],
+      "description": "自动 = 有 NVIDIA CUDA 就用 GPU（float16），否则 CPU（int8）。CUDA 加载失败会自动回退 CPU。"
+    },
+    "sttHotwords": {
+      "type": "string",
+      "label": "热词 / 人名",
+      "description": "逗号分隔，例如主播名、粉丝名、游戏术语、常说的梗。会作为 faster-whisper hotwords 和 initial_prompt 提升专有名词准确率。"
+    },
+    "sttBeamSize": {
+      "type": "number",
+      "label": "解码 beam",
+      "description": "默认 2。1 最快，2~3 更准但稍慢，4~5 更慢；直播场景建议 2。"
+    },
+    "speakerEnabled": {
+      "type": "boolean",
+      "label": "区分主播和别人的声音",
+      "description": "用本机 CAM++ 声纹模型给每段语音打「主播/连麦」标签；连麦和 PK 对象的声音不会写进主播长期记忆。首次会把第一段可用语音当作主播声纹。"
+    },
+    "danmakuCandidateMode": {
+      "type": "enum",
+      "values": [
+        "time",
+        "count"
+      ],
+      "label": "候选弹幕筛选方式",
+      "description": "time = 时间窗；count = 按最近记录条数。两者只用于“读弹幕”对齐，不影响语音转写本身。"
+    },
+    "danmakuWindowSec": {
+      "type": "number",
+      "label": "时间窗模式：候选时间窗（秒）",
+      "description": "主播说话前后多少秒内的弹幕参与“读弹幕”对齐。默认 12 秒；越小越严格，越大越容易匹配到更早的弹幕。",
+      "min": 3,
+      "max": 60,
+      "step": 1
+    },
+    "danmakuCandidateCount": {
+      "type": "number",
+      "label": "条数模式：最近多少条弹幕",
+      "description": "例如 30 = 从最近 30 条弹幕里找候选。默认 30，范围 1~200。",
+      "min": 1,
+      "max": 200,
+      "step": 1
+    },
+    "danmakuIgnoreStreamer": {
+      "type": "boolean",
+      "label": "统计候选时忽略主播语音/主播弹幕",
+      "description": "勾选后只统计观众和主人发的弹幕，不计入主播语音转写，也不计入主播自己的弹幕。"
+    },
+    "speakerThreshold": {
+      "type": "number",
+      "label": "声纹相似度阈值",
+      "description": "默认 0.55，越高越严格。同一人通常 0.6 以上，不同人通常 0.2 以下；误把嘉宾认成主播就调高，反之调低。"
+    },
+    "speakerReset": {
+      "type": "boolean",
+      "label": "手动重置主播声纹",
+      "description": "打开一次并保存 = 删除当前直播间的主播声纹，下一段足够长的语音会重新登记。没有直播间时会等进入直播间后执行。"
+    },
+    "silenceRms": {
+      "type": "number",
+      "label": "静音阈值（RMS）",
+      "description": "默认 0.01。低于它直接跳过，不加载模型。太吵的环境可以调高；正常语音约 0.03~0.15。"
+    },
+    "sttModel": {
+      "type": "string",
+      "label": "本地 ASR 模型（Whisper / 中文模型）",
+      "description": "下拉列出本地实际存在的 faster-whisper-* 和 sensevoice-* 模型；选择后自动切换常驻 worker，不再手输模型名。"
+    },
+    "semanticEmbedding": {
+      "type": "enum",
+      "values": [
+        "hash",
+        "bge-small-zh-v1.5"
+      ],
+      "label": "读弹幕语义向量",
+      "description": "hash = 本地轻量哈希向量（零依赖）；bge-small-zh-v1.5 = 本地预训练语义模型。核心重载后会自动列出所有本地 BGE 目录。"
+    },
+    "vadThreshold": {
+      "type": "number",
+      "label": "VAD 语音概率阈值",
+      "description": "范围 0.05~0.95，默认 0.5。越低越容易把较弱的人声判成语音；音乐大、人声小时可以试 0.25~0.35。",
+      "min": 0.05,
+      "max": 0.95,
+      "step": 0.05
+    },
+    "audioPreprocessEnabled": {
+      "type": "boolean",
+      "label": "启用音频预处理（高通 + 低通）",
+      "description": "只做高通和低通，去掉低频鼓点/部分高频噪声；不影响原始直播流，只作用于送 ASR 的音频。"
+    },
+    "audioHighpassHz": {
+      "type": "number",
+      "label": "高通截止频率（Hz）",
+      "description": "默认 120。切除更低频的鼓点/轰鸣；太高会削掉男声低频。",
+      "min": 20,
+      "max": 2000,
+      "step": 10
+    },
+    "audioLowpassHz": {
+      "type": "number",
+      "label": "低通截止频率（Hz）",
+      "description": "默认 7000。切除更高频的镲片/噪声；太低会让人声发闷。",
+      "min": 2000,
+      "max": 12000,
+      "step": 100
+    },
+    "sttLanguage": {
+      "type": "enum",
+      "values": [
+        "auto",
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "yue"
+      ],
+      "label": "转写语言",
+      "description": "auto = 自动语种（适合中日英混说）；zh/en/ja/ko/yue = 强制该语言。Whisper 的 auto 由模型自动判断，SenseVoice 原生支持 auto。"
+    },
+    "sttPython": {
+      "type": "string",
+      "label": "Python 命令",
+      "description": "默认 python。若 Python 不在 PATH，填完整 python.exe 路径。"
+    },
+    "cheerOnSinging": {
+      "type": "boolean",
+      "label": "唱歌时发打call",
+      "description": "检测到主播唱歌/纯音乐时，不生成聊天发言，改为按「回复发到哪」发送打call文本。默认开。"
+    },
+    "singingClassifier": {
+      "type": "boolean",
+      "label": "YAMNet 智能唱歌识别",
+      "description": "用 AudioSet 分类模型区分说话/唱歌/音乐，减少纯音乐、杂音、轻声说话的误判。模型缺失时自动回退启发式。"
+    },
+    "singingThreshold": {
+      "type": "number",
+      "label": "唱歌判定阈值",
+      "description": "默认 0.28。singing 分数达到该值，且 speech 分数低于“唱歌时允许的最大人声分数”时，判定为唱歌并打 call。调高更保守，调低更灵敏。",
+      "min": 0.05,
+      "max": 0.95,
+      "step": 0.01
+    },
+    "musicThreshold": {
+      "type": "number",
+      "label": "纯音乐判定阈值",
+      "description": "默认 0.60。没有明显人声、music 分数达到该值时，也按唱歌/音乐处理。",
+      "min": 0.05,
+      "max": 0.95,
+      "step": 0.01
+    },
+    "singingSpeechMax": {
+      "type": "number",
+      "label": "唱歌判定允许的人声上限",
+      "description": "默认 0.40。speech 分数高于该值时优先认为是正常说话，不因背景音乐误判唱歌。",
+      "min": 0.05,
+      "max": 0.95,
+      "step": 0.01
+    },
+    "singingHoldSec": {
+      "type": "number",
+      "label": "持续唱歌多久才打 call（秒）",
+      "description": "默认 8。必须连续判定唱歌达到这个时长，且打 call 冷却已结束、当前仍在唱歌，才发送。0 = 不等待持续时长。",
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "singingExitGraceSec": {
+      "type": "number",
+      "label": "退出唱歌的宽限时间（秒）",
+      "description": "默认 5。唱歌中偶尔被分类器判成说话时，不立刻恢复聊天；连续超过这个时间才退出唱歌状态，避免副歌歌词漏进上下文。",
+      "min": 0,
+      "max": 30,
+      "step": 1
+    },
+    "lyricSuspectEnabled": {
+      "type": "boolean",
+      "label": "启用疑似歌词判定",
+      "description": "默认开。music 达到阈值且 speech 也高时按疑似歌词处理。带 BGM 的正常说话容易被误判；遇到“转写正常但一直发打 call”可以先关掉它。"
+    },
+    "vocalAuxEnabled": {
+      "type": "boolean",
+      "label": "启用 F0/HPSS 唱腔辅助",
+      "description": "默认开。额外计算基频、音高稳定性、谐波/打击能量比，用唱腔证据收紧“疑似歌词”，减少正常说话带 BGM 被误判。"
+    },
+    "lyricMusicThreshold": {
+      "type": "number",
+      "label": "歌词判定音乐分数阈值",
+      "description": "默认 0.45。music 达到这个值、同时 speech 也很高时，按“疑似歌词”处理，不直接当普通说话。",
+      "min": 0.05,
+      "max": 0.95,
+      "step": 0.01
+    },
+    "lyricDedupEnabled": {
+      "type": "boolean",
+      "label": "抑制重复歌词",
+      "description": "默认开。处于唱歌/歌词模式时，短时间重复出现的同一句歌词只保留第一次，后续不写入直播上下文。"
+    },
+    "lyricDedupWindowSec": {
+      "type": "number",
+      "label": "重复歌词去重窗口（秒）",
+      "description": "默认 300。在这个窗口内重复出现的歌词会被抑制。",
+      "min": 30,
+      "max": 1800,
+      "step": 30
+    },
+    "emoticonReplyEnabled": {
+      "type": "boolean",
+      "label": "允许用直播间表情包回复",
+      "description": "开启后，如果生成的回复命中下面的关键字，会按概率直接用 B站直播间原生表情代替文字发送。"
+    },
+    "emoticonNames": {
+      "type": "string",
+      "label": "可用的直播间表情名",
+      "description": "直接填 B站表情名，一行一个或用逗号分隔，例如：开心,委屈,问号,打call。不需要写关键词；每次回复后由模型判断语义是否相近，再决定用哪个表情。可用工具「列出直播间表情」查询当前直播间表情名。"
+    },
+    "emoticonSemantics": {
+      "type": "string",
+      "label": "表情语义解释（名称=别名/梗/触发词）",
+      "description": "一行一个，格式：表情名=别名或语义。例如：绿色心情=草，艹，操，生草，666。选择表情时会把括号内的解释交给模型，语义相关即可匹配，不要求字面相同；模型直接回“草”也能映射回绿色心情。",
+      "multiline": true
+    },
+    "emoticonReplyChance": {
+      "type": "number",
+      "label": "表情包回复概率（%）",
+      "description": "0~100，单独控制表情包回复概率。默认 20：命中关键字时约有 20% 的机会改用表情，其余仍发文字。"
+    },
+    "emoticonAllowEmoji": {
+      "type": "boolean",
+      "label": "允许 B站 emoji 表情",
+      "description": "默认开。对应接口里的 emoji 包，主要是 [dog]、[花]、[妙] 这类经典表情。"
+    },
+    "emoticonAllowOfficial": {
+      "type": "boolean",
+      "label": "允许通用表情",
+      "description": "默认开。对应「通用表情」包，例如打call、干杯、比心。关掉后同名表情会优先使用其它包。"
+    },
+    "emoticonAllowUp": {
+      "type": "boolean",
+      "label": "允许 UP主大表情",
+      "description": "默认开。对应「UP主大表情」包；仍需粉丝牌等级满足，perm=0 的不会发送。"
+    },
+    "emoticonAllowRoom": {
+      "type": "boolean",
+      "label": "允许房间专属表情",
+      "description": "默认开。对应「房间专属表情」包，例如哭哭、吃瓜、打CALL。"
+    },
+    "emoticonAllowCollection": {
+      "type": "boolean",
+      "label": "允许装扮/收藏集表情",
+      "description": "默认开。对应「装扮表情」包，例如哈鹿收藏集的 prprpr、献花。关掉后这些收藏集表情不会被选中。"
+    },
+    "emoticonSkipRateLimit": {
+      "type": "boolean",
+      "label": "命中表情包时不占回复次数和冷却",
+      "description": "默认关。开启后，本轮真的发出了 B站表情时，不写入回复次数、不更新回复冷却和触发冷却。"
+    },
+    "emoticonTriggerEnabled": {
+      "type": "boolean",
+      "label": "启用关键词联动表情",
+      "description": "默认关。回复文本包含指定关键词时，先/后附带一个指定 B站表情发送。优先级低于日常语义表情：先尝试 emoticonNames 语义匹配，未命中才走这里。"
+    },
+    "emoticonTriggerPairs": {
+      "type": "string",
+      "label": "关键词=表情名（一行一个）",
+      "description": "例如：？=啊？？？。支持多行或分号。匹配时关键词长的优先。这里的表情不需要列入上面的随机表情名。",
+      "multiline": true
+    },
+    "emoticonTriggerOrder": {
+      "type": "enum",
+      "values": [
+        "先表情后文字",
+        "先文字后表情"
+      ],
+      "label": "关键词联动发送顺序",
+      "description": "选择先发 B站表情还是先发回复文字。中间会等待「关键词联动发送间隔」。"
+    },
+    "emoticonTriggerGapMs": {
+      "type": "number",
+      "label": "关键词联动发送间隔（毫秒）",
+      "description": "默认 400。文字和表情之间等待的时间；0 表示连续发送。",
+      "min": 0,
+      "max": 3000,
+      "step": 50
+    },
+    "cheerText": {
+      "type": "string",
+      "label": "打call 文本",
+      "description": "默认【打call】，最多 20 字。B站弹幕/QQ 都会用这个文本；QQ 如果配了表情则优先发表情。"
+    },
+    "cheerSticker": {
+      "type": "string",
+      "label": "QQ 打call 表情（可选）",
+      "description": "填表情库里的 ID，或图片 URL / file:/// 本地路径。QQ 目标会优先发这个表情；失败回退 cheerText。B站走下面的原生表情。"
+    },
+    "cheerBiliEmoticon": {
+      "type": "boolean",
+      "label": "B站原生表情打call",
+      "description": "开启后唱歌时优先发B站直播间自带的「打call」表情，不再发普通文字弹幕；失败自动回退 cheerText。"
+    },
+    "cheerBiliEmoticonName": {
+      "type": "string",
+      "label": "B站表情名（多个用逗号分隔）",
+      "description": "默认「打call」。可以填多个，例如：打call，加油鸭，哭哭。每次打 call 会从当前房间可用的名字里随机选择一个；不可用的会自动剔除并重抽，只有全部不可用才回退文字。剔除状态在重载插件时重置。"
+    },
+    "cheerBiliEmoticonMode": {
+      "type": "enum",
+      "values": [
+        "纯随机",
+        "伪随机"
+      ],
+      "label": "打 call 表情随机方式",
+      "description": "纯随机 = 每次独立抽取，有放回，可能连续重复；伪随机 = 洗牌袋无放回，全部用完后刷新再抽。"
+    },
+    "cheerCooldownSec": {
+      "type": "number",
+      "label": "打call 冷却（秒）",
+      "description": "默认 30 秒，防止整首歌刷屏。"
+    },
+    "ffmpegPath": {
+      "type": "string",
+      "label": "ffmpeg 命令",
+      "description": "默认 ffmpeg。若不在 PATH，填完整 ffmpeg.exe 路径。"
+    },
+    "bilibiliSessdata": {
+      "type": "string",
+      "label": "B站 SESSDATA（发弹幕用）",
+      "description": "全局凭证，所有直播间共用；改一次即可同步全部房间。留空 = 复用「自己刷B站」里的 B站 登录态。只发弹幕/登录态需要；只看直播不需要。",
+      "secret": true
+    },
+    "bilibiliJct": {
+      "type": "string",
+      "label": "B站 bili_jct（发弹幕用）",
+      "description": "全局凭证，所有直播间共用；改一次即可同步全部房间。留空 = 复用「自己刷B站」里的 bili_jct。",
+      "secret": true
+    },
+    "authCheckIntervalSec": {
+      "type": "number",
+      "label": "登录状态检查间隔（秒）",
+      "description": "默认 7200（2 小时）。每隔多久调用一次 B站 nav 校验 SESSDATA / bili_jct 是否仍有效；最小 60 秒，最大 86400 秒。",
+      "min": 60,
+      "max": 86400,
+      "step": 60
+    },
+    "autoReconnectMin": {
+      "type": "number",
+      "label": "断流/换房重试间隔（分钟）",
+      "description": "默认 5。直播结束、断流或自动找房失败时，隔多久再试。"
+    },
+    "scheduleEnabled": {
+      "type": "boolean",
+      "label": "定时进入直播间",
+      "description": "开启后，到下面设定的北京时间自动开始看直播；即使「开始看直播」开关关闭也能定时进入。"
+    },
+    "scheduleTimes": {
+      "type": "string",
+      "label": "定时时间（北京时间）",
+      "description": "一行一个，或逗号分隔，24 小时制。例如：09:30、20:00、22:15。多个时间会在同一天分别触发；已经在看时不会重复启动。"
+    },
+    "autoLikeEnabled": {
+      "type": "boolean",
+      "label": "自动点赞直播间",
+      "description": "进入一个直播间后自动点赞。每个直播间本轮只赞一次；换房/重启进程后才会重新判断。"
+    },
+    "autoLikeCount": {
+      "type": "number",
+      "label": "自动点赞数量",
+      "description": "默认 10 次。每次请求算一个赞；B站有频率限制，太多会中断，已成功的不会重复。范围 1~100。"
+    },
+    "autoLikeDelayMs": {
+      "type": "number",
+      "label": "点赞间隔（毫秒）",
+      "description": "默认 300。请求太密集容易被B站拒绝；网络慢可以调大。"
+    },
+    "blockUsers": {
+      "type": "string",
+      "label": "屏蔽用户",
+      "description": "一行一个，或逗号分隔。填 B站 UID 或昵称；例如：12345678 或 欢迎机器人。被屏蔽用户的弹幕不进入上下文、记忆、存档，也不触发关键词。主播和已绑定主人不会被屏蔽。"
+    },
+    "blockPhrases": {
+      "type": "string",
+      "label": "屏蔽发言内容",
+      "description": "一行一个，或逗号分隔。包含该文字就屏蔽；以 re: 开头按正则匹配，例如 re:^欢迎.*进入直播间$。内容过滤也适用于主播号发出的弹幕（机器人可能用主播账号发固定消息），但不影响语音转写。以后直接在这里追加新条目即可。"
+    },
+    "replyEnabled": {
+      "type": "boolean",
+      "label": "允许她回复直播",
+      "description": "默认关闭。打开后她会按下面的权重理解直播内容，自己决定要不要回复；强制模式见「回复方式」。"
+    },
+    "replyTarget": {
+      "type": "enum",
+      "label": "回复发到哪",
+      "values": [
+        "B站弹幕",
+        "QQ",
+        "两边都发"
+      ],
+      "description": "B站弹幕 = 用账号在直播间发弹幕；QQ = 发到下面填的 QQ 会话；两边都发 = 两边各一份。"
+    },
+    "qqTarget": {
+      "type": "string",
+      "label": "QQ 回复目标",
+      "description": "形如 private:123456 或 group:123456789。只在「回复发到 QQ/两边都发」时使用；留空则跳过 QQ。"
+    },
+    "replyIntervalSec": {
+      "type": "number",
+      "label": "多久考虑一次回复（秒）",
+      "description": "默认 60。每次看最近的主播语音/弹幕/画面，决定要不要回；不是每条都调模型。"
+    },
+    "replyCooldownSec": {
+      "type": "number",
+      "label": "两次回复最小间隔（秒）",
+      "description": "默认 30。防止连发。"
+    },
+    "replyPrefilter": {
+      "type": "boolean",
+      "label": "先做轻量预判再思考",
+      "description": "开启后，明显没有新内容、只有极短气氛弹幕、或没人点名时先不调用模型；关键词、@、主播/主人发言和问句不会跳过。"
+    },
+    "liveReplyDedupeEnabled": {
+      "type": "boolean",
+      "label": "启用直播重复回复审查",
+      "description": "默认开。和最近自己在直播/QQ 发过的文本做语义向量比较，语义相同/相近就跳过；优先使用 BGE，失败时回退本地句向量。"
+    },
+    "liveReplyDedupeWindowSec": {
+      "type": "number",
+      "label": "重复审查窗口（秒）",
+      "description": "默认 1800 秒（30 分钟）。只和这个时间窗内自己发过的文本比较。",
+      "min": 60,
+      "max": 86400,
+      "step": 60
+    },
+    "liveReplySimilarityThreshold": {
+      "type": "number",
+      "label": "重复语义相似度阈值",
+      "description": "默认 0.82。越高越宽松，越低越严格；按句向量余弦相似度判断，改写成近义句也会被拦住。",
+      "min": 0.5,
+      "max": 0.99,
+      "step": 0.01
+    },
+    "maxRepliesPerHour": {
+      "type": "number",
+      "label": "每小时最多回几条",
+      "description": "默认 10。B站弹幕有风控，别调太高。"
+    },
+    "triggerReplyEnabled": {
+      "type": "boolean",
+      "label": "关键词触发回复",
+      "description": "开启后，弹幕或主播语音里出现下面的触发词，会立刻排一次回复，不用等常规回复间隔。仍需开启「允许她回复直播」。"
+    },
+    "atTriggerEnabled": {
+      "type": "boolean",
+      "label": "被 @ 也触发回复",
+      "description": "开启后，弹幕里 @ 机器人的 B站昵称或 QQ 人设名，会按上面的触发模式优先/强制回复，和命中关键词一样。B站昵称从登录账号自动读取。"
+    },
+    "triggerWords": {
+      "type": "string",
+      "label": "触发词（自定义）",
+      "description": "多个用逗号/分号/换行分隔；匹配弹幕和主播语音（不区分大小写）。留空 = 不使用关键词触发。例如：上舰,提督,猫,这个游戏。"
+    },
+    "triggerMode": {
+      "type": "enum",
+      "label": "触发后怎么回",
+      "values": [
+        "优先考虑",
+        "强制回复"
+      ],
+      "description": "优先考虑 = 把触发内容标成高优先级，她可回可不回；强制回复 = 这次必须写一条回复（模型失败则跳过）。"
+    },
+    "triggerCooldownSec": {
+      "type": "number",
+      "label": "关键词触发冷却（秒）",
+      "description": "默认 120 秒。防止同一个词连续刷屏；也受每小时回复上限限制。"
+    },
+    "streamerWeight": {
+      "type": "number",
+      "label": "主播发言权重",
+      "description": "默认 80。只影响提示词里的重视程度，不直接决定概率；主播的话会被放在更高优先级。"
+    },
+    "danmakuWeight": {
+      "type": "number",
+      "label": "弹幕发言权重",
+      "description": "默认 20。只影响提示词里的重视程度，不直接决定概率。"
+    },
+    "maxContext": {
+      "type": "number",
+      "label": "每次带多少条直播上下文",
+      "description": "默认 30 条（弹幕 + 语音转写混合）。太多会费 token。"
+    },
+    "contextMaxAgeSec": {
+      "type": "number",
+      "label": "直播上下文最大新鲜度（秒）",
+      "description": "默认 240。超过这个时间的弹幕/语音直接不进上下文；没有新鲜内容时本轮不回复，避免旧话题循环。",
+      "min": 15,
+      "max": 1800,
+      "step": 15
+    },
+    "contextDecaySec": {
+      "type": "number",
+      "label": "上下文时间衰减（秒）",
+      "description": "默认 45。越小，旧内容分数下降越快；新弹幕/新语音更容易排到前面。",
+      "min": 10,
+      "max": 300,
+      "step": 5
+    },
+    "replyTopicCooldownSec": {
+      "type": "number",
+      "label": "回复主题冷却（秒）",
+      "description": "默认 300。最近回复过的相似主题在这个时间内再次出现时跳过，防止同一话题反复刷。0 = 关闭。",
+      "min": 0,
+      "max": 3600,
+      "step": 30
+    },
+    "topicDedupThreshold": {
+      "type": "number",
+      "label": "主题相似度阈值",
+      "description": "默认 0.80。当前上下文与最近回复主题相似度达到该值时判定为重复。调高更宽松，调低更严格。",
+      "min": 0.3,
+      "max": 1,
+      "step": 0.05
+    },
+    "memoryEnabled": {
+      "type": "boolean",
+      "label": "记住直播间和常客",
+      "description": "开启后跨场次记住主播（按房间号）和弹幕观众（按 uid）：下次进同一个直播间会带上主播印象、上次聊到的话题和常客名单。主播记得更详细。"
+    },
+    "archiveLiveMessages": {
+      "type": "boolean",
+      "label": "直播消息写入会话存档",
+      "description": "开启后，直播弹幕和主播语音转写会以「直播:<房间号>」写进会话/存档界面，和 QQ 群一样可以查看、清空、选择删除。默认标记已读，避免直播刷屏把未读数顶爆。"
+    },
+    "impressionFlexibility": {
+      "type": "number",
+      "label": "印象更新灵活度（0~1）",
+      "description": "越高越容易被新证据修正，越低越保留旧印象。反证先进入“待验证”，需要重复出现才会改写主印象；默认 0.45。"
+    },
+    "ownerQQ": {
+      "type": "string",
+      "label": "你的 QQ 号（主人映射）",
+      "description": "填了以后，B站直播里的「主人」身份按这个 QQ 号跨会话关联。留空则复用「主人识别」插件的 QQ 号。"
+    },
+    "ownerBiliUid": {
+      "type": "string",
+      "label": "你的 B站 UID",
+      "description": "最稳的身份锚点：直播间里这个 UID 的弹幕会被认成你。留空则靠昵称/别名匹配。"
+    },
+    "ownerBiliNames": {
+      "type": "string",
+      "label": "你的 B站昵称/别名",
+      "description": "多个用逗号分隔；会做忽略标点/空格的相似匹配。用于不知道B站UID、但昵称相对固定的情况。"
+    },
+    "identityMap": {
+      "type": "string",
+      "label": "其他 B站身份 = QQ号",
+      "description": "一行一个，支持 B站UID=QQ号 或 B站昵称=QQ号。例如：12345678=987654321，或 小猫=987654321。用于把直播间的常客和 QQ 里的同一人接起来。"
+    },
+    "consolidateEnabled": {
+      "type": "boolean",
+      "label": "攒够后整合成印象",
+      "description": "开启后，主播的旧记录攒到阈值会调用一次模型整合成「印象」，旧原文归档压缩；弹幕常客则用轻量摘录整合，避免每个观众都调模型。"
+    },
+    "consolidateNow": {
+      "type": "boolean",
+      "label": "立即整理所有直播间记忆（一次性）",
+      "description": "勾选后插件会在几秒内把所有已积累的直播记忆（不等阈值）整理归档，然后自动把本开关关掉。也可以直接对她说「整理一下直播记忆」。"
+    },
+    "consolidateAt": {
+      "type": "number",
+      "label": "主播记忆整合阈值",
+      "description": "默认 24 条主播发言/语音转写。达到后把较老的部分整合成一条印象，保留最近几条原文。"
+    },
+    "consolidateKeep": {
+      "type": "number",
+      "label": "整合后保留多少条最近主播原文",
+      "description": "默认 6 条。其余旧原文会归档成印象，不再逐条塞进提示词。"
+    },
+    "viewerConsolidateAt": {
+      "type": "number",
+      "label": "常客记忆整合阈值",
+      "description": "默认 12 条同一个 uid 的弹幕。达到后用轻量摘录生成常客印象，保留最近几条原文。"
+    },
+    "viewerConsolidateKeep": {
+      "type": "number",
+      "label": "整合后保留多少条最近常客原文",
+      "description": "默认 3 条。"
+    },
+    "replyQuietHours": {
+      "type": "string",
+      "label": "回复静默时段",
+      "description": "默认 1-7（凌晨 1 点到 7 点不回）。格式如 1-7 或 23-6；留空 = 不静默。只影响回复，不影响看直播。"
+    }
+  }
+}

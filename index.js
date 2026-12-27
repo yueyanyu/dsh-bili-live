@@ -23,6 +23,7 @@ import {
   PLUGIN_DATA_DIR,
 } from './runtime/src/store.js';
 import { getLlmConfig } from './runtime/src/config.js';
+import { registerUiApi } from './runtime/src/ui-api.js';
 
 const FRAMES_DIR = path.join(PLUGIN_DATA_DIR, 'frames');
 const TOOL_PREFIX = 'bili_live_';
@@ -170,6 +171,69 @@ function registerLegacyTool(ctx, disposers, definition) {
   }
 }
 
+/** Shared by the bili_live_start tool and the visual settings page. */
+async function startWatching(roomIdArg = '') {
+  const s = getStoredConfig();
+  if (s.enabled === false) {
+    throw new Error('直播插件总开关 enabled=false，请先在插件配置中开启。');
+  }
+  const roomId = String(roomIdArg || '').trim();
+  const previousWatch = s.watchEnabled === true;
+  if (roomId) {
+    if (!/^\d+$/.test(roomId)) {
+      throw new Error('roomId 必须是数字房间号；按标题切换请先用 bili_live_switch_room。');
+    }
+    setStoredConfig({ watchEnabled: true });
+    const switched = await __internals.switchRoom(roomId, { expectedRevision: null });
+    if (!switched?.ok) {
+      setStoredConfig({ watchEnabled: previousWatch });
+      throw new Error(`切换直播间失败：${switched?.error || '未知错误'}`);
+    }
+  } else {
+    setStoredConfig({ watchEnabled: true });
+  }
+  // A room profile includes watchEnabled. switchRoom(), or a first start()
+  // that loads an existing room profile, can therefore put watchEnabled
+  // back to false. Set it after those steps, and if the first start returned
+  // before the profile was initialized, try once more now that it is.
+  if (!getStatus().active) {
+    setStoredConfig({ watchEnabled: true });
+    await __internals.start();
+  }
+  if (!getStatus().active) {
+    setStoredConfig({ watchEnabled: true });
+    await __internals.start();
+  }
+  const status = getStatus();
+  const room = status.room;
+  if (!status.active) {
+    return {
+      ok: false,
+      message: `已请求开始看直播，但当前未连接${status.lastError ? `：${status.lastError}` : '。'}`,
+    };
+  }
+  return {
+    ok: true,
+    message: `已开始看直播${room?.roomId ? `：${room.title || room.roomId}（房间 ${room.roomId}，主播 ${room.uname || '未知'}）` : ''}。`,
+  };
+}
+
+/** Shared by the bili_live_stop tool and the visual settings page. */
+function stopWatching() {
+  setStoredConfig({ watchEnabled: false });
+  __internals.stop();
+  return {
+    ok: true,
+    message: '已停止看直播；房间设置和记忆仍保留。如果启用了定时进入（scheduleEnabled），到点后仍会重新开始。',
+  };
+}
+
+/** Lightweight runtime restart used after saving settings from the UI. */
+function restartWatcher() {
+  deactivate();
+  activate();
+}
+
 function registerStartStopTools(ctx, disposers) {
   const startTool = makeTextDefinition({
     name: 'bili_live_start',
@@ -184,43 +248,7 @@ function registerStartStopTools(ctx, disposers) {
       },
     },
     async execute(args) {
-      const s = getStoredConfig();
-      if (s.enabled === false) {
-        throw new Error('直播插件总开关 enabled=false，请先在插件配置中开启。');
-      }
-      const roomId = String(args.roomId || '').trim();
-      const previousWatch = s.watchEnabled === true;
-      if (roomId) {
-        if (!/^\d+$/.test(roomId)) {
-          throw new Error('roomId 必须是数字房间号；按标题切换请先用 bili_live_switch_room。');
-        }
-        setStoredConfig({ watchEnabled: true });
-        const switched = await __internals.switchRoom(roomId, { expectedRevision: null });
-        if (!switched?.ok) {
-          setStoredConfig({ watchEnabled: previousWatch });
-          throw new Error(`切换直播间失败：${switched?.error || '未知错误'}`);
-        }
-      } else {
-        setStoredConfig({ watchEnabled: true });
-      }
-      // A room profile includes watchEnabled. switchRoom(), or a first start()
-      // that loads an existing room profile, can therefore put watchEnabled
-      // back to false. Set it after those steps, and if the first start returned
-      // before the profile was initialized, try once more now that it is.
-      if (!getStatus().active) {
-        setStoredConfig({ watchEnabled: true });
-        await __internals.start();
-      }
-      if (!getStatus().active) {
-        setStoredConfig({ watchEnabled: true });
-        await __internals.start();
-      }
-      const status = getStatus();
-      const room = status.room;
-      if (!status.active) {
-        return `已请求开始看直播，但当前未连接${status.lastError ? `：${status.lastError}` : '。'}`;
-      }
-      return `已开始看直播${room?.roomId ? `：${room.title || room.roomId}（房间 ${room.roomId}，主播 ${room.uname || '未知'}）` : ''}。`;
+      return (await startWatching(args.roomId)).message;
     },
   });
 
@@ -229,9 +257,7 @@ function registerStartStopTools(ctx, disposers) {
     description: 'Stop the Bilibili live watcher while keeping its settings and memories. Use when the user asks to stop watching or leave the live room.',
     parameters: { type: 'object', properties: {} },
     async execute() {
-      setStoredConfig({ watchEnabled: false });
-      __internals.stop();
-      return '已停止看直播；房间设置和记忆仍保留。如果启用了定时进入（scheduleEnabled），到点后仍会重新开始。';
+      return stopWatching().message;
     },
   });
 
@@ -274,5 +300,12 @@ export function apply(ctx, rawConfig = {}) {
         try { dispose(); } catch { /* ignore */ }
       }
     };
+  });
+
+  registerUiApi(ctx, {
+    startWatching,
+    stopWatching,
+    restartWatcher,
+    log: (message) => log(ctx, 'warn', [message]),
   });
 }

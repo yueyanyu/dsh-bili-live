@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "B 站直播观察",
-    "description": "让 DeepSeek Harness 在宿主机上观看 B 站直播间：读取弹幕、用本地 faster-whisper 转写语音、用 ffmpeg 定时截图，保存每个直播间的记忆，并提供 bili_live_* 工具查看状态、读取直播上下文、切换直播间、读取原生表情和整理记忆。可选自动回复通过 OpenAI 兼容接口发送到 B 站弹幕。需要本机 Python、ffmpeg、本地语音模型，发弹幕还需要 B 站登录 Cookie；本项目与 B 站官方无关。"
+    "description": "让 DeepSeek Harness 在宿主机上观看 B 站直播间。安装后侧边栏和 Settings 中会出现「B站直播」可视化设置页，可查看实时状态、编辑直播/转写/截图/互动/记忆设置、开始或停止观看、切换直播间。还提供 bili_live_* 工具读取直播上下文、原生表情和整理记忆，并用本地 faster-whisper 转写、ffmpeg 截图。弹幕与发送需要 B 站登录态；本项目与 B 站官方无关。"
   }
 }

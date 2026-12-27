@@ -4,8 +4,11 @@
 
 > 这是从 QQ Agent 的 `bili-live` 插件移植、整理出的 DSH bundle，不是 B 站官方项目。它只使用 DSH 的 Host 插件与工具机制；不修改 DSH 本体。
 
+![B站直播可视化设置页](docs/preview.png)
+
 ## 功能
 
+- **内置可视化设置页**：安装后在 DSH 侧边栏出现「B站直播」，也可从 **Settings → B站直播** 或插件详情页的配置入口打开。页面实时展示直播状态，按分组调整全部直播设置，并支持开始/停止观看、切换直播间、重置声纹和整理记忆。
 - 指定 B 站直播间号，或按关键词从直播推荐里自动选房间。
 - 实时读取弹幕，支持按用户/关键词屏蔽。
 - 持续读取直播音频，交给本机 faster-whisper 做准实时转写（可选 CUDA、中文/日语/英语等语种、按句切分、VAD）。
@@ -24,12 +27,12 @@ QQ Agent 的以下专属能力在 DSH 版中不可用，相关代码路径保留
 - `persona-grow` 人设生长插件联动。
 - 跨 QQ 会话身份卡片、QQ 表情库、QQ 端 `persona-grow`。
 - 自动回复**不会**写入当前 DSH 会话，也不会显示在 DSH 对话记录里；它由插件独立调用模型接口。
-- 没有独立设置面板；请用 profile 的 `cordis.patch.yml`、环境变量和 `bili_live_*` 工具控制。插件在 Plugins 页只有 bundle/行信息、图标和中英文说明。
+- 设置页只显示 DSH 支持的项目；QQ 回复目标、QQ 表情、MAA 接入和 QQ 存档等专属开关不显示。仍可通过 `cordis.patch.yml` 和环境变量做底层配置。
 
 ## 兼容性
 
-- 已在 **DeepSeek Harness 0.3.0-rc.5 Desktop / Windows** 的真实 `desktop` profile 中本地安装、重载并实测直播观看。
-- Host 端只需要 DSH 提供的 `ctx.tools` 与 `ctx.effect`，不依赖特定 `@deepseek-ai/*` 包的运行时导入。
+- 已在 **DeepSeek Harness 0.3.0-rc.5 / Windows** 的 `desktop` profile 本地安装并实测直播观看；可视化设置页在同一个 DSH 版本的隔离 Web profile 中用真实浏览器验证。
+- Host 端使用 DSH 的 `ctx.tools` 与 `ctx.effect`；设置页在可选 `ctx.webServer` 上注册同源 JSON 路由。浏览器端只通过 `dsh.client` / `__ModuleLoader__` 加载，不直接 import `@deepseek-ai/*` 客户端包。
 - 运行时依赖只有 npm 包 `ws`。
 - 需要 Node.js ≥ 20（DSH Desktop 自带的 Electron 运行时满足）。
 - 其他平台未实测；代码使用跨平台 Node API，但 Python/ffmpeg 路径需要按平台调整。
@@ -41,6 +44,8 @@ QQ Agent 的以下专属能力在 DSH 版中不可用，相关代码路径保留
 - 房间切换时曾发现旧房间转写污染新房间上下文的移植期缺陷，已修复并实测切换后上下文从空开始。
 - 当前上游实现只在 `SESSDATA` 非空时连接弹幕 WebSocket。测试时用已过期的 B 站 Cookie 虽能连上并收到 1 条弹幕，但账号状态为未登录，原生表情/发弹幕返回 `-101 账号未登录`，因此发送能力未验证。清理测试配置后不保留任何 Cookie；要稳定读弹幕或发弹幕，请配置有效登录态。
 - 未验证：QQ/OneBot、MAA、`persona-grow`、BGE 语义向量、自动回复发送（默认关闭）。本次直播实测使用了本机已有的 Python 3.13/faster-whisper/模型、ffmpeg 和已下载的 YAMNet/CAM++ 资产。
+- 可视化设置页实测（2026-12-27，DSH 0.3.0-rc.5 隔离 Web profile，无头 Edge）：侧边栏入口与 Settings → B站直播均可打开；12 个分组和 117 个可编辑字段渲染正常；开关修改会显示未保存数量并可撤销；保存后 Host 重启运行时并持久化；通过页面修改 `watchEnabled` 可实际开始/停止观看；房间输入可切换到真实直播并轮询看到房间、截图时间、ASR worker 等状态。见本仓库 `docs/preview.png`。
+- 上述 UI 截图来自隔离 Web profile；正在使用的 DSH Desktop 窗口未截图验证（同一 bundle 已在 Desktop 进程经 HMR 加载，Host API 路由存在且要求认证）。
 
 ## 环境要求
 
@@ -225,6 +230,28 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-env.ps1
 
 使用环境变量后重启 DSH 才会被宿主进程读取。不要把 Cookie、API Key 写进 Git 仓库。
 
+## 可视化设置页
+
+安装并启用 bundle 后，可以用三种方式打开同一张设置页：
+
+- 左侧导航栏的 **B站直播**（与 QQ Agent 的直播页类似，是独立工作面板）
+- **Settings → B站直播**
+- **Plugins → dsh-bili-live → 配置入口**（`settings.section` 同时注册在当前 bundle 的配置入口）
+
+页面内容：
+
+- **实时状态卡**：观看状态、直播间/主播、开播状态、B 站登录状态、弹幕缓冲、语音转写条数、ASR worker、音频字节、最近截图、唱歌判定、已回复次数和直播间记忆。
+- **唱歌判定监控**：实时显示 speech / singing / music 三个 YAMNet 分数条。
+- **直播间切换**：输入房间号或选择进过的直播间，直接切换并开始观看。
+- **12 个设置分组**：直播间与连接、语音转文字、唱歌判定、打 call、直播间表情库、表情语义解释、弹幕回复与触发、画面与截图、记忆与身份、直播人格、凭证与运行环境、自动回复模型。
+- **快捷动作**：重置当前主播声纹、立即整理直播记忆、重载运行。
+- **保存与撤销**：每个修改会标记「已修改」并显示未保存数量；「保存并应用」通过 Host 保存设置并重启直播运行时（观看会短暂重连）；「撤销修改」恢复上次保存值。
+- **敏感字段**：SESSDATA / bili_jct / 模型 API Key 不回显；留空表示不修改，已保存的字段可以点「清除」。环境变量提供的凭证会明确标记且不会被 UI 覆盖。
+
+页面只列出 DSH 版实际使用的设置，不显示 QQ 回复目标、QQ 表情库、MAA 接入和 QQ 会话存档。Host API 与 DSH Web 服务器同源并沿用其认证策略，修改请求还需要 JSON 请求体和 `X-Bili-Live-Request` 标记。
+
+> 设置页保存的是插件的私有 `settings.json`（`$DSH_HOME/bili-live-data/bili-live/settings.json`），不会改写你的 profile `cordis.patch.yml`；用 `cordis.patch.yml` 覆盖 bundle config 时仍是整块 config 替换规则。
+
 ## 工具
 
 | 工具 | 作用 |
@@ -293,7 +320,7 @@ $env:BILI_LIVE_LLM_MODEL = "deepseek-chat"
 - **安装后没有工具**：确认 bundle `dsh-bili-live` 已启用、`bili-live` 行未被禁用；新建会话后检查工具列表。
 - **能连弹幕但没有转写**：检查 `sttEnabled`、`sttPython`、`sttModel`，并运行 `python scripts/check_env.py`；模型目录必须在 `<DSH_HOME>\bili-live-data\bili-live\faster-whisper-*`。
 - **截图失败**：确认 `ffmpeg` 在 `PATH`，或设置 `ffmpegPath` / `BILI_LIVE_FFMPEG`。
-- **发弹幕失败**：检查 `BILI_SESSDATA`、`BILI_JCT` 是否有效；只看直播不需要登录态。
+- **发弹幕失败 / 收不到弹幕**：检查 `BILI_SESSDATA`、`BILI_JCT` 是否有效；音视频、截图和转写不需要登录态，但当前版本在未配置 `SESSDATA` 时不会连接弹幕 WebSocket。
 - **自动回复没有发生**：确认 `replyEnabled=true`、`replyTarget=B站弹幕`、模型 Key/地址/模型名可用；自动回复受冷却、每小时上限、静默时段、重复审查和关键词触发配置影响。
 - **修改配置后未生效**：DSH 的插件配置是静态配置，需要重载/重启插件；某些环境变量需要重启 DSH 进程。
 - **被 B 站限制**：降低发送频率，停止自动发送；本插件不绕过风控。
@@ -306,21 +333,26 @@ npm run check
 npm test
 ```
 
-`npm test` 是不联网的冒烟测试：验证 bundle 能被导入、工具能注册，并调用不涉及网络的工具。仓库还带有 GitHub Actions CI（`.github/workflows/ci.yml`），在推送后自动运行同样的检查。
+`npm test` 是不联网的冒烟测试：验证 bundle 能被导入、工具能注册、设置页 HTTP API 能返回状态并校验/保存设置，以及生命周期清理。仓库还带有 GitHub Actions CI（`.github/workflows/ci.yml`），在推送后自动运行同样的检查。
 
 源码结构：
 
 ```text
 index.js                              # DSH Host 入口、工具适配、生命周期
+client.js                             # DSH 可视化设置页（React，无需构建步骤）
 runtime/plugins/bili-live/index.js    # 从 QQ Agent 移植的直播运行时
 runtime/plugins/bili-live/*.py        # 本地转写/声纹/向量 worker
+runtime/live-config-schema.json       # 从原插件配置清单生成的中文标签/说明元数据
 runtime/src/store.js                  # DSH 私有设置存储
 runtime/src/config.js                 # 兼容 getConfig() 的配置外观
 runtime/src/llm.js                    # 可选的 OpenAI 兼容回复客户端
+runtime/src/live-ui.js                # 设置页分组、字段元数据、补丁校验
+runtime/src/ui-api.js                 # 设置页同源 Host API 与运行操作
 runtime/src/{onebot,stickers,reply-dedupe}.js
 runtime/src/skills/config.js
 runtime/                              # Python 脚本通过同目录布局被 spawn
 scripts/                              # 环境安装、模型下载、检查
+docs/preview.png                      # DSH 中实际渲染的设置页截图
 ```
 
 ## 许可证

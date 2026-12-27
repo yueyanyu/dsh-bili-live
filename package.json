@@ -1,12 +1,13 @@
 {
   "name": "dsh-bili-live",
-  "version": "1.0.1",
-  "description": "A DeepSeek Harness plugin that watches a Bilibili live room, transcribes audio locally, captures frames, and exposes live context tools.",
+  "version": "1.1.0",
+  "description": "A DeepSeek Harness plugin that watches a Bilibili live room with a visual settings page, local transcription, screenshots, and live context tools.",
   "license": "MIT",
   "type": "module",
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./cordis.patch.yml": "./cordis.patch.yml",
@@ -14,12 +15,15 @@
   },
   "files": [
     "index.js",
+    "client.js",
     "runtime/plugins/bili-live/*.js",
     "runtime/plugins/bili-live/*.py",
+    "runtime/live-config-schema.json",
     "runtime/src/*.js",
     "runtime/src/skills/*.js",
     "cordis.patch.yml",
     "locale/*.json",
+    "docs/preview.png",
     "icon.svg",
     "README.md",
     "LICENSE",
@@ -40,18 +44,27 @@
   ],
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.2-rc.5"
+    "dsh": ">=0.3.0-rc.5"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
     }
   },
   "dependencies": {
     "ws": "^8.18.0"
   },
   "scripts": {
-    "check": "node --check index.js && node --check runtime/src/config.js && node --check runtime/src/llm.js && node --check runtime/src/store.js && node --check runtime/plugins/bili-live/index.js",
+    "check": "node --check index.js && node --check client.js && node --check runtime/src/config.js && node --check runtime/src/llm.js && node --check runtime/src/store.js && node --check runtime/src/live-ui.js && node --check runtime/src/ui-api.js && node --check runtime/plugins/bili-live/index.js",
     "test": "node test/smoke.test.mjs"
   }
 }
