@@ -798,8 +798,10 @@ async function switchRoom(targetRoomId, { copyCurrent = false, expectedRevision 
       profile = existing.profile;
       revision = existing.revision;
     } else {
-      // 关键：新房间没有档案时从 DEFAULTS 创建，绝不复制当前房间。
-      profile = pickProfile(DEFAULTS);
+      // 新房间没有档案时沿用宿主配置的默认值，不复制当前房间的运行时覆盖。
+      // New rooms inherit the host bundle's configured defaults, not the
+      // previous room's in-memory overrides. The DSH shim supplies seedConfig.
+      profile = pickProfile(getConfig().seedConfig || DEFAULTS);
       revision = saveRoomProfile(target, profile, 1) || 1;
     }
     const patch = {};
@@ -1165,6 +1167,22 @@ function enterRoomMemory(room) {
     state.crossCardCache.clear();
     state.recentDanmaku = [];
     state.sentDanmaku = [];
+    // Do not leak the previous room's live context into the next room.
+    state.danmaku = [];
+    state.transcripts = [];
+    state.latestFrame = '';
+    state.latestFrameAt = 0;
+    state.audioClass = null;
+    state.audioClassAt = 0;
+    state.lastVocal = null;
+    state.singingUntil = 0;
+    state.singingSince = 0;
+    state.singingGraceUntil = 0;
+    state.lyricModeUntil = 0;
+    state.recentLyricTexts = [];
+    state.recentReplyTopics = [];
+    state.sentReplies = [];
+    state.keywordPending = null;
     state.ownerSession = null;
     if (state.ownerFlushTimer) {
       clearTimeout(state.ownerFlushTimer);

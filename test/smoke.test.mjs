@@ -55,6 +55,8 @@ test('bundle applies, registers tools, answers status, and disposes cleanly', as
     assert.equal(typeof status, 'string');
     assert.match(status, /直播间/);
     assert.match(status, /已回复 0 次/);
+    assert.match(status, /观看状态：未观看｜弹幕 WebSocket：未连接/);
+    assert.match(status, /转写 worker：未启动/);
     const rendered = statusTool.output.render({}, status);
     assert.deepEqual(rendered, [{ type: 'text', text: status }]);
 

@@ -28,11 +28,19 @@ QQ Agent 的以下专属能力在 DSH 版中不可用，相关代码路径保留
 
 ## 兼容性
 
-- 目标版本：**DeepSeek Harness 0.2.2-rc.5**（当前开发机）。代码按该版本的 Host 插件 API 编写；本次交付在 Windows 本地通过了导入、工具注册、工具调用和生命周期清理的冒烟测试，**尚未在真实 DSH profile 中完成安装/会话内验证**。
+- 已在 **DeepSeek Harness 0.3.0-rc.5 Desktop / Windows** 的真实 `desktop` profile 中本地安装、重载并实测直播观看。
 - Host 端只需要 DSH 提供的 `ctx.tools` 与 `ctx.effect`，不依赖特定 `@deepseek-ai/*` 包的运行时导入。
 - 运行时依赖只有 npm 包 `ws`。
 - 需要 Node.js ≥ 20（DSH Desktop 自带的 Electron 运行时满足）。
 - 其他平台未实测；代码使用跨平台 Node API，但 Python/ffmpeg 路径需要按平台调整。
+
+### 实测记录
+
+- 在本机通过 DSH 自带的 CLI 以本地链接安装到 `desktop` profile，bundle 与插件行均能加载；9 个 `bili_live_*` 工具在运行中的会话里可用，停止插件后定时器、WebSocket 和 Python worker 都会退出。
+- 2026-12-27 实际观看公开直播间 `2639576`：ffmpeg 定时截图成功（960×540 JPEG）、音频持续接收、faster-whisper worker 就绪并产生 19 条带说话人标注的转写；`bili_live_context` 返回了弹幕、转写、截图路径和主播记忆。
+- 房间切换时曾发现旧房间转写污染新房间上下文的移植期缺陷，已修复并实测切换后上下文从空开始。
+- 当前上游实现只在 `SESSDATA` 非空时连接弹幕 WebSocket。测试时用已过期的 B 站 Cookie 虽能连上并收到 1 条弹幕，但账号状态为未登录，原生表情/发弹幕返回 `-101 账号未登录`，因此发送能力未验证。清理测试配置后不保留任何 Cookie；要稳定读弹幕或发弹幕，请配置有效登录态。
+- 未验证：QQ/OneBot、MAA、`persona-grow`、BGE 语义向量、自动回复发送（默认关闭）。本次直播实测使用了本机已有的 Python 3.13/faster-whisper/模型、ffmpeg 和已下载的 YAMNet/CAM++ 资产。
 
 ## 环境要求
 
@@ -40,7 +48,7 @@ QQ Agent 的以下专属能力在 DSH 版中不可用，相关代码路径保留
 
 | 功能 | 要求 |
 |---|---|
-| 看弹幕 | 无额外依赖；发弹幕/点赞/原生表情需要 B 站登录态 |
+| 看弹幕 | 需要 B 站登录态；当前版本在 `SESSDATA` 为空时不会连接弹幕 WebSocket |
 | 语音转写 | Python 3.10+、`faster-whisper`、`numpy`、`soundfile`，以及一个 faster-whisper 模型 |
 | 截图 | `ffmpeg`（在 `PATH` 中，或配置 `ffmpegPath` / `BILI_LIVE_FFMPEG`） |
 | 唱歌/音乐分类 | 可选 `ai-edge-litert` + `yamnet.tflite`、`yamnet_labels.csv` |
@@ -204,7 +212,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-env.ps1
 
 | 变量 | 用途 |
 |---|---|
-| `BILI_SESSDATA` | B 站 SESSDATA Cookie；发弹幕/点赞/原生表情需要 |
+| `BILI_SESSDATA` | B 站 SESSDATA Cookie；弹幕 WebSocket、发弹幕/点赞/原生表情需要 |
 | `BILI_JCT` | B 站 `bili_jct`；发弹幕需要 |
 | `BILI_LIVE_DATA_DIR` | 覆盖插件私有数据根目录 |
 | `BILI_LIVE_PYTHON` | 覆盖 Python 解释器路径 |

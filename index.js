@@ -111,6 +111,20 @@ function convertLegacyResult(result) {
   return { text: lines.filter(Boolean).join('\n'), images, isError: result?.isError === true };
 }
 
+/** Append runtime diagnostics the original QQ Agent status tool expected its GUI to show. */
+function statusDiagnostics() {
+  const status = getStatus();
+  const fmt = (ts) => (ts ? new Date(ts).toLocaleString('zh-CN', { hour12: false }) : '无');
+  const lines = [
+    `观看状态：${status.active ? '观看中' : '未观看'}｜弹幕 WebSocket：${status.wsConnected ? '已连接' : '未连接'}`,
+    status.lastError ? `最近错误：${status.lastError}` : '',
+    status.sttLastError ? `转写错误：${status.sttLastError}` : '',
+    `转写 worker：${status.sttWorker ? '已启动' : '未启动'}｜已接收音频 ${status.audioBytes || 0} 字节｜最近音频 ${fmt(status.audioLastAt)}`,
+    status.audioClass ? `音频分类：speech=${status.audioClass.speech} singing=${status.audioClass.singing} music=${status.audioClass.music}` : '',
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+
 function makeTextDefinition({ name, description, parameters, execute }) {
   return {
     name,
@@ -141,7 +155,11 @@ function registerLegacyTool(ctx, disposers, definition) {
       const result = await definition.execute({}, args);
       const converted = convertLegacyResult(result);
       if (converted.isError) throw new Error(converted.text || `${name} 调用失败`);
-      return converted.text || '（无返回）';
+      let text = converted.text || '（无返回）';
+      if (id === 'status') {
+        try { text += `\n${statusDiagnostics()}`; } catch { /* diagnostics must not hide the base result */ }
+      }
+      return text;
     },
   });
   try {
@@ -172,18 +190,29 @@ function registerStartStopTools(ctx, disposers) {
       }
       const roomId = String(args.roomId || '').trim();
       const previousWatch = s.watchEnabled === true;
-      setStoredConfig({ watchEnabled: true });
       if (roomId) {
         if (!/^\d+$/.test(roomId)) {
-          setStoredConfig({ watchEnabled: previousWatch });
           throw new Error('roomId 必须是数字房间号；按标题切换请先用 bili_live_switch_room。');
         }
+        setStoredConfig({ watchEnabled: true });
         const switched = await __internals.switchRoom(roomId, { expectedRevision: null });
         if (!switched?.ok) {
           setStoredConfig({ watchEnabled: previousWatch });
           throw new Error(`切换直播间失败：${switched?.error || '未知错误'}`);
         }
       } else {
+        setStoredConfig({ watchEnabled: true });
+      }
+      // A room profile includes watchEnabled. switchRoom(), or a first start()
+      // that loads an existing room profile, can therefore put watchEnabled
+      // back to false. Set it after those steps, and if the first start returned
+      // before the profile was initialized, try once more now that it is.
+      if (!getStatus().active) {
+        setStoredConfig({ watchEnabled: true });
+        await __internals.start();
+      }
+      if (!getStatus().active) {
+        setStoredConfig({ watchEnabled: true });
         await __internals.start();
       }
       const status = getStatus();

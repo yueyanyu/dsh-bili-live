@@ -21,6 +21,7 @@ export const PLUGIN_DATA_DIR = path.join(DATA_DIR, 'bili-live');
 const SETTINGS_FILE = path.join(PLUGIN_DATA_DIR, 'settings.json');
 
 let settings = {};
+let seedSettings = {};
 let seedSignature = '';
 let initialized = false;
 
@@ -79,6 +80,7 @@ function persist() {
  */
 export function initializeStore(seedConfig) {
   const seed = isPlainObject(seedConfig) ? { ...seedConfig } : {};
+  seedSettings = { ...seed };
   const signature = stableStringify(seed);
   const persisted = readSettingsFile();
   if (persisted && persisted.seedSignature === signature) {
@@ -98,6 +100,11 @@ function sanitizeKey(key) {
 
 export function getStoredConfig() {
   return initialized ? { ...settings } : {};
+}
+
+/** The host bundle's configured defaults, unaffected by room switches. */
+export function getSeedConfig() {
+  return { ...seedSettings };
 }
 
 /** Persist a partial settings update; used by room switching and one-shot flags. */

@@ -3,7 +3,7 @@
  * The original expected QQ Agent's core config module; this supplies the same
  * small surface from DSH's private config store.
  */
-import { getEffectiveConfig, DATA_DIR } from './store.js';
+import { getEffectiveConfig, getSeedConfig, DATA_DIR } from './store.js';
 
 export { DATA_DIR };
 
@@ -44,6 +44,7 @@ export function getConfig() {
   const personaText = String(s.personaRoleText || '');
   const livePersona = String(s.livePersona || '').trim();
   return {
+    seedConfig: getSeedConfig(),
     api: {
       provider: 'dsh',
       baseUrl: llm.baseUrl,

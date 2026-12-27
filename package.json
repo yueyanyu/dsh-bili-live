@@ -1,6 +1,6 @@
 {
   "name": "dsh-bili-live",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A DeepSeek Harness plugin that watches a Bilibili live room, transcribes audio locally, captures frames, and exposes live context tools.",
   "license": "MIT",
   "type": "module",
@@ -14,7 +14,10 @@
   },
   "files": [
     "index.js",
-    "runtime",
+    "runtime/plugins/bili-live/*.js",
+    "runtime/plugins/bili-live/*.py",
+    "runtime/src/*.js",
+    "runtime/src/skills/*.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -23,8 +26,9 @@
     "GITHUB_UPLOAD.md",
     "requirements.txt",
     "requirements-optional.txt",
-    "scripts",
-    "test"
+    "scripts/*.py",
+    "scripts/*.ps1",
+    "test/*.mjs"
   ],
   "keywords": [
     "deepseek-harness",
